@@ -45,6 +45,68 @@ st.set_page_config(
 )
 
 
+# Visual theme: Forest & Peatland Intelligence
+st.markdown(
+    """
+    <style>
+    :root {
+        --forest: #174B35;
+        --forest-2: #236747;
+        --mint: #EAF3EC;
+        --ink: #1D3025;
+        --muted: #64756A;
+        --line: #E1E9E2;
+    }
+    [data-testid="stAppViewContainer"] { background: #F6F8F6; }
+    [data-testid="stHeader"] { background: rgba(246,248,246,0.88); }
+    .block-container { max-width: 1460px; padding-top: 1.8rem; padding-bottom: 3rem; }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #153D2D 0%, #20583D 100%);
+        border-right: 1px solid #214D38;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] span { color: #F1F7F2 !important; }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] strong { color: #FFFFFF !important; }
+    [data-testid="stMetric"] {
+        background: #FFFFFF; border: 1px solid var(--line); border-radius: 15px;
+        padding: 15px 18px; box-shadow: 0 3px 12px rgba(25,65,42,0.045);
+    }
+    [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-weight: 600; font-size: 0.82rem; }
+    [data-testid="stMetricValue"] { color: var(--forest) !important; font-weight: 750; }
+    [data-testid="stAlert"] { border-radius: 12px; border-width: 1px; }
+    [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .stTabs [data-baseweb="tab-list"] { gap: 8px; border-bottom: 1px solid var(--line); }
+    .stTabs [data-baseweb="tab"] { padding: 11px 15px; font-weight: 650; }
+    .stTabs [aria-selected="true"] { color: var(--forest-2) !important; }
+    h2, h3 { color: var(--ink); letter-spacing: -0.02em; }
+    div.stButton > button, div.stDownloadButton > button {
+        border-radius: 10px; font-weight: 650; border: 1px solid #C8D9CC;
+    }
+    .hero-card {
+        background: linear-gradient(120deg, #153D2D 0%, #236747 58%, #2D7950 100%);
+        padding: 27px 30px; border-radius: 20px; margin: 0 0 18px 0;
+        box-shadow: 0 10px 26px rgba(22,73,48,0.13);
+    }
+    .hero-kicker { color: #B9DCC5; font-size: 0.74rem; font-weight: 750;
+        letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 8px; }
+    .hero-title { color: #FFFFFF !important; font-size: 2.1rem; line-height: 1.15;
+        font-weight: 780; letter-spacing: -0.035em; margin: 0 0 9px 0; }
+    .hero-subtitle { color: #E1F0E5 !important; font-size: 0.98rem;
+        margin: 0; line-height: 1.55; }
+    .section-note { color: #6C7C71; font-size: 0.82rem; }
+    @media (max-width: 800px) { .hero-title { font-size: 1.55rem; } .hero-card { padding: 22px; } }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 def normalize_risk(value: Any) -> Any:
     """Convert common Indonesian/English risk labels to canonical labels."""
     if pd.isna(value):
@@ -193,23 +255,32 @@ def train_and_predict(frame: pd.DataFrame) -> dict[str, Any]:
 
 
 def show_app() -> None:
-    st.title("Prediksi Risiko Kebakaran Hutan dan Lahan Gambut")
-    st.caption("MVP Artificial Intelligence | SDG 13: Climate Action | Random Forest")
+    st.markdown(
+        """
+        <div class="hero-card">
+            <div class="hero-kicker">SDG 13 · Climate Action · AI Prototype</div>
+            <div class="hero-title">Karhutla Risk Intelligence</div>
+            <p class="hero-subtitle">Dashboard prediksi risiko kebakaran hutan dan lahan gambut
+            berbasis machine learning untuk membantu analisis risiko mingguan per wilayah.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.info(
-        "Aplikasi ini merupakan alat bantu analisis awal, bukan sistem peringatan resmi. "
-        "Prediksi perlu diverifikasi oleh pihak berwenang dan tidak boleh menjadi satu-satunya dasar keputusan."
+        "Aplikasi ini hanya alat bantu analisis. "
+        "Prediksi tidak boleh menjadi satu-satunya acuan dalam bertindak"
     )
 
     with st.sidebar:
-        st.header("Sumber data")
+        st.header("🌿 Pengaturan data")
         source_mode = st.radio("Pilih data", ["Demo sintetis", "Unggah CSV sendiri"])
         uploaded = None
         if source_mode == "Unggah CSV sendiri":
             uploaded = st.file_uploader("Pilih file CSV", type=["csv"])
         st.divider()
-        st.markdown("**Model:** Random Forest Classifier")
-        st.markdown("**Pemisahan data:** kronologis 80:20")
-        st.markdown("**Fitur:** hotspot, cuaca, gambut, ENSO, IOD")
+        st.markdown("**Model AI**  \nRandom Forest Classifier")
+        st.markdown("**Validasi**  \nKronologis 80:20")
+        st.markdown("**Fitur utama**  \nHotspot · Cuaca · Gambut · ENSO · IOD")
 
     if source_mode == "Demo sintetis":
         if not DEMO_FILE.exists():
@@ -217,8 +288,8 @@ def show_app() -> None:
             st.stop()
         raw = pd.read_csv(DEMO_FILE)
         st.warning(
-            "Mode demo menggunakan data sintetis yang dibuat untuk memeriksa alur aplikasi. "
-            "Angka dan hasil evaluasinya bukan pengamatan nyata dan tidak boleh dikutip sebagai temuan penelitian."
+            "Mode demo menggunakan data buatan yang dibuat untuk memeriksa alur aplikasi saja. "
+            "Angka dan hasilnya bukan pengamatan nyata dan tidak boleh dikutip sebagai temuan penelitian."
         )
     else:
         if uploaded is None:
@@ -255,75 +326,110 @@ def show_app() -> None:
         "Metrik hanya menggambarkan CSV yang sedang dimuat."
     )
 
-    tab_forecast, tab_evaluation, tab_data = st.tabs(["Prediksi wilayah", "Evaluasi model", "Data dan skema"])
+    tab_forecast, tab_evaluation, tab_data = st.tabs(["🗺️ Prediksi wilayah", "📊 Evaluasi model", "🧾 Data & skema"])
 
     with tab_forecast:
         forecast = result["forecast"].copy()
         display_columns = ["region", "week_start", "predicted_risk", "confidence_pct"]
-        st.subheader("Prediksi untuk minggu berikutnya")
-        st.dataframe(
-            forecast[display_columns].rename(
-                columns={
-                    "region": "Wilayah",
-                    "week_start": "Data terakhir",
-                    "predicted_risk": "Kategori risiko",
-                    "confidence_pct": "Keyakinan model (%)",
-                }
-            ),
-            use_container_width=True,
-            hide_index=True,
+        st.subheader("Prediksi risiko minggu berikutnya")
+        forecast_view = forecast[display_columns].rename(
+            columns={
+                "region": "Wilayah",
+                "week_start": "Data terakhir",
+                "predicted_risk": "Kategori risiko",
+                "confidence_pct": "Keyakinan model (%)",
+            }
+        ).copy()
+        forecast_view["Data terakhir"] = pd.to_datetime(forecast_view["Data terakhir"]).dt.strftime("%d %b %Y")
+        forecast_view["Keyakinan model (%)"] = forecast_view["Keyakinan model (%)"].round(1)
+
+        def risk_cell_style(value: str) -> str:
+            palette = {
+                "Rendah": "background-color: #E5F3E9; color: #21633B; font-weight: 700;",
+                "Sedang": "background-color: #FFF3D6; color: #8A5A08; font-weight: 700;",
+                "Tinggi": "background-color: #FCE8E6; color: #A4312B; font-weight: 700;",
+            }
+            return palette.get(value, "")
+
+        styled_forecast = (
+            forecast_view.style
+            .map(risk_cell_style, subset=["Kategori risiko"])
+            .format({"Keyakinan model (%)": "{:.1f}%"})
         )
+        st.dataframe(styled_forecast, use_container_width=True, hide_index=True)
         csv_bytes = forecast[display_columns].to_csv(index=False).encode("utf-8")
         st.download_button(
-            "Unduh hasil prediksi (CSV)",
+            "⬇️ Unduh hasil prediksi (CSV)",
             data=csv_bytes,
             file_name="prediksi_risiko_karhutla.csv",
             mime="text/csv",
         )
 
-        st.subheader("Peta titik wilayah")
-        if {"latitude", "longitude"}.issubset(forecast.columns):
-            map_data = forecast.dropna(subset=["latitude", "longitude"])[["latitude", "longitude"]]
-            if not map_data.empty:
-                st.map(map_data.rename(columns={"latitude": "lat", "longitude": "lon"}), use_container_width=True)
+        map_col, probability_col = st.columns([1.12, 1], gap="large")
+        with map_col:
+            st.subheader("Peta titik wilayah")
+            if {"latitude", "longitude"}.issubset(forecast.columns):
+                map_data = forecast.dropna(subset=["latitude", "longitude"])[["latitude", "longitude"]]
+                if not map_data.empty:
+                    st.map(map_data.rename(columns={"latitude": "lat", "longitude": "lon"}), use_container_width=True)
+                else:
+                    st.caption("Koordinat belum tersedia pada CSV.")
             else:
-                st.caption("Koordinat belum tersedia pada CSV.")
-        else:
-            st.caption("Kolom latitude dan longitude bersifat opsional untuk tampilan peta.")
+                st.caption("Kolom latitude dan longitude bersifat opsional untuk tampilan peta.")
 
-        st.subheader("Probabilitas prediksi")
-        probability_columns = [f"prob_{label}" for label in result["labels"]]
-        prob_view = forecast[["region", *probability_columns]].set_index("region")
-        prob_view.columns = [column.replace("prob_", "") for column in prob_view.columns]
-        st.dataframe((prob_view * 100).round(1).astype(str) + "%", use_container_width=True)
+        with probability_col:
+            st.subheader("Probabilitas per wilayah")
+            probability_columns = [f"prob_{label}" for label in result["labels"]]
+            prob_long = forecast[["region", *probability_columns]].copy()
+            prob_long = prob_long.melt(id_vars="region", var_name="risk", value_name="probability")
+            prob_long["risk"] = prob_long["risk"].str.replace("prob_", "", regex=False)
+            prob_long["probability_pct"] = prob_long["probability"] * 100
+            risk_colors = {"Rendah": "#3D9661", "Sedang": "#E0A52B", "Tinggi": "#C94C45"}
+            fig_prob = px.bar(
+                prob_long, x="probability_pct", y="region", color="risk",
+                orientation="h", barmode="stack",
+                category_orders={"risk": ["Rendah", "Sedang", "Tinggi"]},
+                color_discrete_map=risk_colors,
+                labels={"probability_pct": "Probabilitas (%)", "region": "Wilayah", "risk": "Risiko"},
+            )
+            fig_prob.update_layout(
+                height=390, margin=dict(l=4, r=8, t=12, b=8),
+                legend_title_text="Kategori",
+                xaxis=dict(range=[0, 100], ticksuffix="%", gridcolor="#E8EEE9"),
+                yaxis=dict(autorange="reversed"),
+                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            )
+            st.plotly_chart(fig_prob, use_container_width=True, config={"displayModeBar": False})
 
     with tab_evaluation:
-        st.subheader("Classification report")
+        st.subheader("Ringkasan classification report")
         st.dataframe(result["report"].round(3), use_container_width=True)
-        st.subheader("Confusion matrix")
-        fig_cm = px.imshow(
-            result["confusion"],
-            text_auto=True,
-            aspect="auto",
-            labels={"x": "Prediksi model", "y": "Label aktual", "color": "Jumlah"},
-        )
-        st.plotly_chart(fig_cm, use_container_width=True)
-        st.subheader("Feature importance")
-        fig_imp = px.bar(
-            result["importance"].sort_values("Importance"),
-            x="Importance",
-            y="Fitur",
-            orientation="h",
-            title="Kontribusi relatif fitur pada model",
-        )
-        st.plotly_chart(fig_imp, use_container_width=True)
+        eval_left, eval_right = st.columns(2, gap="large")
+        with eval_left:
+            st.subheader("Confusion matrix")
+            fig_cm = px.imshow(
+                result["confusion"], text_auto=True, aspect="auto",
+                color_continuous_scale=["#F2F7F3", "#2D7950"],
+                labels={"x": "Prediksi model", "y": "Label aktual", "color": "Jumlah"},
+            )
+            fig_cm.update_layout(height=380, margin=dict(l=5, r=5, t=15, b=5))
+            st.plotly_chart(fig_cm, use_container_width=True, config={"displayModeBar": False})
+        with eval_right:
+            st.subheader("Feature importance")
+            fig_imp = px.bar(
+                result["importance"].sort_values("Importance"),
+                x="Importance", y="Fitur", orientation="h",
+                color_discrete_sequence=["#2D7950"],
+            )
+            fig_imp.update_layout(height=380, margin=dict(l=5, r=5, t=15, b=5))
+            st.plotly_chart(fig_imp, use_container_width=True, config={"displayModeBar": False})
         st.caption(
             "Feature importance bukan bukti sebab-akibat. Evaluasi yang lebih kuat perlu "
             "data independen, pemeriksaan distribusi kelas, dan validasi bersama ahli."
         )
 
     with tab_data:
-        st.subheader("Cuplikan data yang dibaca")
+        st.subheader("Pratinjau dataset")
         st.dataframe(data.drop(columns=["_target"], errors="ignore").head(30), use_container_width=True)
         st.markdown("**Kolom wajib:** `region`, `week_start`, dan delapan fitur numerik.")
         st.code(", ".join(BASE_COLUMNS), language="text")
@@ -335,7 +441,7 @@ def show_app() -> None:
 
     st.divider()
     st.caption(
-        "Penggunaan akademik: data demo bersifat sintetis. Ganti dengan data yang memiliki "
+        "Catatan akademik: data demo bersifat sintetis. Ganti dengan data yang memiliki "
         "sumber, periode, satuan, dan metode agregasi yang terdokumentasi sebelum menarik kesimpulan."
     )
 
